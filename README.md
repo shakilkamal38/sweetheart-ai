@@ -56,3 +56,43 @@ Open the Files app, go to Download, tap SweetheartAI.apk, and allow "Install unk
 ## Permissions
 - Microphone: asked the first time you tap the mic.
 - Internet: needed for Gemini and YouTube search.
+name: Build Sweetheart AI APK
+
+on:
+push:
+branches: ["main"]
+workflow_dispatch:
+
+jobs:
+build:
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout project
+    uses: actions/checkout@v4
+
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: "17"
+
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v3
+
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
+
+  - name: Grant permission
+    run: chmod +x gradlew
+
+  - name: Build debug APK
+    run: ./gradlew assembleDebug --stacktrace
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: SweetheartAI-debug-apk
+      path: app/build/outputs/apk/debug/app-debug.apk
+      if-no-files-found: error
+      retention-days: 7
